@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Devi Homes Residents Association community events photo gallery">
+  <title>Devi Homes | Community Photo Gallery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --navy: #0f253d;
+      --navy-mid: #1b3f63;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --gold: #d99b26;
+      --gold-soft: #fef6e4;
+      --paper: #f4f7fb;
+      --surface: #ffffff;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --ok: #15803d;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --shadow-sm: 0 2px 8px rgba(15, 37, 61, 0.05);
+      --shadow-md: 0 10px 28px rgba(15, 37, 61, 0.08);
+      --shadow-lg: 0 18px 44px rgba(15, 37, 61, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      letter-spacing: -0.02em;
+    }
+
+    .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header */
+    header {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #0d1f35 0%, #193c5f 55%, #23547d 100%);
+      color: #fff;
+      padding: 28px 0 34px;
+      box-shadow: 0 6px 24px rgba(13, 31, 53, 0.18);
+    }
+
+    header::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 85% 15%, rgba(217, 155, 38, 0.22), transparent 42%),
+        radial-gradient(circle at 12% 90%, rgba(96, 165, 250, 0.18), transparent 45%);
+      pointer-events: none;
+    }
+
+    .top {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.08));
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(8px);
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      flex-shrink: 0;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    h1 {
+      font-size: clamp(22px, 3.6vw, 32px);
+      margin: 0 0 3px;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .sub {
+      margin: 0;
+      color: #cbd9e8;
+      font-size: clamp(13px, 1.8vw, 14.5px);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hero-stats {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(6px);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: #eef5fc;
+      font-weight: 500;
+    }
+
+    .stat-pill strong {
+      color: #fcd37b;
+      font-weight: 700;
+    }
+
+    /* Buttons & Inputs */
+    button, .btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 16px;
+      min-height: 42px;
+      font-family: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    button:active:not(:disabled) { transform: scale(0.98); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    .btn-light {
+      background: #fff;
+      color: var(--navy);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+    .btn-light:hover { background: #f8fafc; }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      color: #fff;
+    }
+    .btn-outline:hover { background: rgba(255, 255, 255, 0.2); }
+
+    .primary {
+      background: linear-gradient(135deg, var(--navy-mid), var(--navy));
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(15, 37, 61, 0.18);
+    }
+    .primary:hover {
+      background: linear-gradient(135deg, #214c78, #14304e);
+    }
+
+    .soft {
+      background: #e8eff7;
+      color: var(--navy);
+    }
+    .soft:hover { background: #dce7f3; }
+
+    .danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      padding: 7px 11px;
+      min-height: 34px;
+      font-size: 12.5px;
+      border: 1px solid #fecaca;
+    }
+    .danger:hover { background: #fee2e2; }
+
+    input, select {
+      padding: 11px 13px;
+      min-height: 44px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14.5px;
+      min-width: 0;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--navy-mid);
+      box-shadow: 0 0 0 3px rgba(27, 63, 99, 0.12);
+      outline: none;
+    }
+
+    /* Main Content */
+    main { padding: 28px 0 64px; }
+
+    .intro {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    h2 {
+      margin: 0 0 4px;
+      color: var(--navy);
+      font-size: clamp(20px, 3vw, 26px);
+      font-weight: 800;
+    }
+
+    .hint {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .status {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      background: #fff;
+      border: 1px solid var(--line);
+      padding: 6px 12px;
+      border-radius: 999px;
+      min-height: 30px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .status.error { color: var(--danger); background: var(--danger-soft); border-color: #fecaca; }
+    .status.ok { color: var(--ok); background: #f0fdf4; border-color: #bbf7d0; }
+
+    /* Sticky Filter Toolbar */
+    .toolbar-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      margin: 16px 0 22px;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: minmax(220px, 1.8fr) minmax(135px, 0.7fr) minmax(150px, 0.8fr) auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-wrap span {
+      position: absolute;
+      left: 13px;
+      color: var(--muted);
+      pointer-events: none;
+      font-size: 15px;
+    }
+
+    .search-wrap input {
+      width: 100%;
+      padding-left: 38px;
+    }
+
+    .year-nav {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 12px 2px 2px;
+      scrollbar-width: none;
+    }
+    .year-nav::-webkit-scrollbar { display: none; }
+
+    .year-pill {
+      flex-shrink: 0;
+      background: #f1f5f9;
+      color: var(--navy);
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 6px 14px;
+      min-height: 34px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      transition: all 0.15s ease;
+    }
+    .year-pill:hover {
+      background: var(--gold-soft);
+      border-color: #f3d082;
+      color: #8a5a05;
+    }
+
+    /* Admin Panels */
+    .admin-panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin: 18px 0 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .admin-panel h3 {
+      margin: 0 0 6px;
+      color: var(--navy);
+      font-size: 19px;
+    }
+
+    .admin-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .admin-box {
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .admin-box h4 {
+      margin: 0 0 12px;
+      color: var(--navy-mid);
+      font-size: 15px;
+    }
+
+    .admin-box form, .login-box form {
+      display: grid;
+      gap: 10px;
+    }
+
+    .admin-box input, .admin-box select, .login-box input {
+      width: 100%;
+    }
+
+    .login-box { max-width: 440px; }
+
+    /* Year & Month Sections */
+    .year-section {
+      margin: 30px 0 42px;
+      scroll-margin-top: 20px;
+    }
+
+    .year-heading {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .year-badge {
+      background: linear-gradient(135deg, var(--navy), var(--navy-mid));
+      color: #fff;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: clamp(19px, 2.6vw, 24px);
+      font-weight: 800;
+      padding: 7px 18px;
+      border-radius: 999px;
+      box-shadow: 0 6px 16px rgba(15, 37, 61, 0.16);
+      letter-spacing: 0.02em;
+    }
+
+    .year-line {
+      height: 2px;
+      background: linear-gradient(90deg, #cbd5e1, transparent);
+      flex: 1;
+    }
+
+    .month-group {
+      margin: 0 0 26px;
+      padding-left: 16px;
+      border-left: 3px solid #dbe5f0;
+    }
+
+    .month-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 0 0 14px;
+    }
+
+    .month-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0;
+      font-size: clamp(16px, 2.2vw, 18px);
+      font-weight: 700;
+      color: var(--navy-mid);
+    }
+
+    .month-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 0 4px var(--gold-soft);
+    }
+
+    .month-count {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      background: #edf2f7;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* Event Cards */
+    .event {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      margin: 0 0 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.2s ease;
+    }
+
+    .event:hover { box-shadow: var(--shadow-md); }
+
+    .event-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 18px;
+      border-bottom: 1px solid #f1f5f9;
+      background: linear-gradient(180deg, #ffffff, #fafcff);
+      flex-wrap: wrap;
+    }
+
+    .event-head h4 {
+      margin: 0;
+      font-size: clamp(16px, 2vw, 18px);
+      color: var(--navy);
+      font-weight: 700;
+    }
+
+    .event-meta {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .event-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Photo Grid */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 14px;
+      padding: 16px;
+    }
+
+    .photo-card {
+      position: relative;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #e9eff6;
+      aspect-ratio: 4 / 3;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(15, 37, 61, 0.06);
+    }
+
+    .photo-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .photo-card:hover img { transform: scale(1.06); }
+
+    .photo-caption {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 28px 11px 10px;
+      color: #fff;
+      background: linear-gradient(transparent, rgba(8, 19, 32, 0.84));
+      font-size: 12.5px;
+      font-weight: 500;
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .photo-delete {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 2;
+      width: 32px;
+      height: 32px;
+      min-height: 32px;
+      padding: 0;
+      border-radius: 50%;
+      font-size: 17px;
+      line-height: 1;
+      background: rgba(255, 255, 255, 0.92);
+    }
+
+    .empty {
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1.5px dashed #cbd5e1;
+      border-radius: var(--radius-lg);
+      font-size: 15px;
+    }
+
+    .hidden { display: none !important; }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 24px 16px 36px;
+      border-top: 1px solid var(--line);
+      background: #fff;
+    }
+
+    /* Back to Top Button */
+    .top-btn {
+      position: fixed;
+      right: 20px;
+      bottom: 22px;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: var(--navy);
+      color: #fff;
+      box-shadow: var(--shadow-lg);
+      z-index: 15;
+      font-size: 20px;
+      padding: 0;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.25s ease;
+    }
+
+    .top-btn.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    /* Lightbox Modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 15, 26, 0.93);
+      backdrop-filter: blur(8px);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-content {
+      max-width: 1120px;
+      width: 100%;
+      height: min(90vh, 840px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      gap: 12px;
+    }
+
+    .modal-stage {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 56px;
+    }
+
+    .modal img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 10px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      user-select: none;
+    }
+
+    .modal-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      text-align: center;
+      color: #e2e8f0;
+      font-size: 14px;
+      padding: 4px 10px;
+    }
+
+    .modal-counter {
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #fcd37b;
+    }
+
+    .modal-close, .modal-prev, .modal-next {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      width: 46px;
+      height: 46px;
+      min-height: 46px;
+      padding: 0;
+      font-size: 24px;
+      backdrop-filter: blur(6px);
+    }
+    .modal-close:hover, .modal-prev:hover, .modal-next:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .modal-close { right: 0; top: 0; }
+    .modal-prev { left: 0; top: 50%; transform: translateY(-50%); }
+    .modal-next { right: 0; top: 50%; transform: translateY(-50%); }
+
+    /* Tablet Responsive */
+    @media (max-width: 900px) {
+      .toolbar {
+        grid-template-columns: 1fr 1fr;
+      }
+      .search-wrap { grid-column: 1 / -1; }
+      #refreshBtn { grid-column: 1 / -1; }
+      .photo-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 11px;
+        padding: 13px;
+      }
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 600px) {
+      .wrap { padding: 0 14px; }
+      header { padding: 20px 0 24px; }
+      .logo { width: 46px; height: 46px; font-size: 22px; border-radius: 13px; }
+      .header-actions { width: 100%; }
+      .header-actions button { flex: 1; }
+      main { padding: 20px 0 48px; }
+      .toolbar-card { padding: 12px; border-radius: 14px; }
+      .month-group { padding-left: 11px; border-left-width: 2px; }
+      .event-head { padding: 13px 14px; }
+      .photo-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+        padding: 10px;
+      }
+      .photo-card { border-radius: 10px; }
+      .photo-caption { font-size: 11.5px; padding: 22px 8px 7px; }
+      .modal { padding: 12px; }
+      .modal-stage { padding: 0; }
+      .modal-prev, .modal-next {
+        top: auto;
+        bottom: 62px;
+        transform: none;
+        width: 44px;
+        height: 44px;
+      }
+      .modal-prev { left: 10px; }
+      .modal-next { right: 10px; }
+      .modal-bar { padding-bottom: 4px; font-size: 13px; }
+      .top-btn { right: 14px; bottom: 16px; width: 42px; height: 42px; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">🏡</div>
+        <div>
+          <h1>Devi Homes</h1>
+          <p class="sub">Residents Welfare Association · Community Photo Gallery</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn-outline" id="adminOpenBtn" type="button">Admin Login</button>
+        <button class="btn-light hidden" id="adminLogoutBtn" type="button">Admin Logout</button>
+      </div>
+    </div>
+    <div class="hero-stats" id="heroStats">
+      <span class="stat-pill"><strong id="statYears">0</strong> Years</span>
+      <span class="stat-pill"><strong id="statEvents">0</strong> Events</span>
+      <span class="stat-pill"><strong id="statPhotos">0</strong> Memories</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="intro">
+    <div>
+      <h2>Our Community Moments</h2>
+      <p class="hint">Browse celebrations, festivals, and gatherings organized by year and month.</p>
+    </div>
+    <div class="status" id="status" role="status">Loading gallery…</div>
+  </div>
+
+  <section id="loginPanel" class="admin-panel login-box hidden">
+    <h3>Administrator Login</h3>
+    <p class="hint" style="margin-bottom:14px">Use the authorised admin account and gallery PIN.</p>
+    <form id="loginForm">
+      <input id="adminEmail" type="email" placeholder="Admin email address" autocomplete="username" required>
+      <input id="adminPassword" type="password" placeholder="Supabase account password" autocomplete="current-password" required>
+      <input id="adminPin" type="password" inputmode="numeric" placeholder="Gallery PIN" required>
+      <button class="primary" type="submit">Sign in</button>
+    </form>
+  </section>
+
+  <section id="adminPanel" class="admin-panel hidden">
+    <h3>Gallery Administration</h3>
+    <p class="hint">Changes are saved online and immediately visible to all residents.</p>
+    <div class="admin-grid">
+      <div class="admin-box">
+        <h4>1. Add a Year</h4>
+        <form id="yearForm">
+          <input id="yearInput" type="number" min="2000" max="2100" placeholder="e.g. 2026" required>
+          <button class="primary" type="submit">Add Year</button>
+        </form>
+      </div>
+      <div class="admin-box">
+        <h4>2. Add an Event</h4>
+        <form id="eventForm">
+          <select id="eventYear" required><option value="">Choose year</option></select>
+          <select id="eventMonth" required></select>
+          <input id="eventTitle" maxlength="100" placeholder="Event name (e.g. Diwali Celebrations)" required>
+          <button class="primary" type="submit">Add Event</button>
+        </form>
+      </div>
+      <div class="admin-box">
+        <h4>3. Add a Photo URL</h4>
+        <form id="photoForm">
+          <select id="photoEvent" required><option value="">Choose event</option></select>
+          <input id="photoUrl" type="url" placeholder="https://image-address.jpg" required>
+          <input id="photoCaption" maxlength="120" placeholder="Photo caption (optional)">
+          <button class="primary" type="submit">Add Photo</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="toolbar-card" aria-label="Filter gallery">
+    <div class="toolbar">
+      <div class="search-wrap">
+        <span aria-hidden="true">🔍</span>
+        <input id="searchInput" type="search" placeholder="Search events, months, or captions…">
+      </div>
+      <select id="yearFilter" aria-label="Filter by year"><option value="">All years</option></select>
+      <select id="monthFilter" aria-label="Filter by month"><option value="">All months</option></select>
+      <button class="soft" id="refreshBtn" type="button">↻ Refresh</button>
+    </div>
+    <nav class="year-nav hidden" id="yearNav" aria-label="Jump to year"></nav>
+  </section>
+
+  <div id="gallery"><div class="empty">Loading photos…</div></div>
+</main>
+
+<footer>Devi Homes Residents Welfare Association · Community memories shared by residents</footer>
+
+<button id="backToTop" class="top-btn" type="button" aria-label="Back to top" title="Back to top">↑</button>
+
+<div id="viewer" class="modal hidden" aria-modal="true" role="dialog" aria-label="Photo viewer">
+  <div class="modal-content">
+    <button class="modal-close" id="closeViewer" type="button" aria-label="Close">×</button>
+    <button class="modal-prev" id="prevPhoto" type="button" aria-label="Previous photo">‹</button>
+    <div class="modal-stage">
+      <img id="viewerImage" alt="Selected community photo">
+    </div>
+    <div class="modal-bar">
+      <span class="modal-counter" id="viewerCounter"></span>
+      <span id="viewerCaption"></span>
+    </div>
+    <button class="modal-next" id="nextPhoto" type="button" aria-label="Next photo">›</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  // Supabase project configuration
+  const SUPABASE_URL = "https://noicstqbrseykctldxak.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_91lrTvjAGzWh6GViPfE3Bg_MMKowtZ3";
+  const ADMIN_PIN = "12340";
+
+  const MONTHS = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
+  ];
+
+  const statusEl = document.getElementById("status");
+  const galleryEl = document.getElementById("gallery");
+  const loginPanel = document.getElementById("loginPanel");
+  const adminPanel = document.getElementById("adminPanel");
+  const adminOpenBtn = document.getElementById("adminOpenBtn");
+  const adminLogoutBtn = document.getElementById("adminLogoutBtn");
+  const yearFilter = document.getElementById("yearFilter");
+  const monthFilter = document.getElementById("monthFilter");
+  const eventMonthSelect = document.getElementById("eventMonth");
+  const searchInput = document.getElementById("searchInput");
+  const yearNav = document.getElementById("yearNav");
+  const viewer = document.getElementById("viewer");
+  const backToTop = document.getElementById("backToTop");
+
+  let db = null, adminUnlocked = false, galleryData = [], viewerPhotos = [], viewerIndex = 0, channel = null;
+  let touchStartX = 0;
+
+  // Populate static month dropdowns
+  function initMonthDropdowns() {
+    const currentMonth = new Date().getMonth();
+    monthFilter.innerHTML = '<option value="">All months</option>' +
+      MONTHS.map((m, i) => `<option value="${i}">${m}</option>`).join("");
+    eventMonthSelect.innerHTML = MONTHS.map((m, i) =>
+      `<option value="${i}" ${i === currentMonth ? "selected" : ""}>${m}</option>`
+    ).join("");
+  }
+
+  function status(message, type = "") {
+    statusEl.textContent = message;
+    statusEl.className = "status " + type;
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
+  function getEventMonthIndex(event) {
+    if (event.month !== undefined && event.month !== null) {
+      const m = Number(event.month) - 1;
+      if (m >= 0 && m <= 11) return m;
+    }
+    if (event.created_at) {
+      const d = new Date(event.created_at);
+      if (!Number.isNaN(d.getTime())) return d.getUTCMonth();
+    }
+    return -1;
+  }
+
+  function validConfig() {
+    return SUPABASE_URL.startsWith("https://") &&
+      !SUPABASE_URL.includes("YOUR_") &&
+      SUPABASE_PUBLISHABLE_KEY.length > 20 &&
+      !SUPABASE_PUBLISHABLE_KEY.includes("YOUR_");
+  }
+
+  function requireDb() {
+    if (!db) throw new Error("Add your Supabase project URL and publishable key first.");
+  }
+
+  async function loadGallery() {
+    requireDb();
+    status("Loading shared gallery…");
+    const [yearsRes, eventsRes, photosRes] = await Promise.all([
+      db.from("gallery_years").select("*").order("year", { ascending: false }),
+      db.from("gallery_events").select("*").order("created_at", { ascending: false }),
+      db.from("gallery_photos").select("*").order("created_at", { ascending: false })
+    ]);
+    const err = yearsRes.error || eventsRes.error || photosRes.error;
+    if (err) throw err;
+
+    galleryData = yearsRes.data.map(y => ({
+      ...y,
+      events: eventsRes.data
+        .filter(e => e.year_id === y.id)
+        .map(e => ({
+          ...e,
+          monthIndex: getEventMonthIndex(e),
+          photos: photosRes.data.filter(p => p.event_id === e.id)
+        }))
+    }));
+
+    updateStats();
+    updateSelectors();
+    renderGallery();
+    status("Gallery is up to date", "ok");
+  }
+
+  function updateStats() {
+    const totalYears = galleryData.length;
+    const totalEvents = galleryData.reduce((sum, y) => sum + y.events.length, 0);
+    const totalPhotos = galleryData.reduce((sum, y) => sum + y.events.reduce((s, e) => s + e.photos.length, 0), 0);
+    document.getElementById("statYears").textContent = totalYears;
+    document.getElementById("statEvents").textContent = totalEvents;
+    document.getElementById("statPhotos").textContent = totalPhotos;
+  }
+
+  function updateSelectors() {
+    const oldYear = yearFilter.value;
+    yearFilter.innerHTML = '<option value="">All years</option>' +
+      galleryData.map(y => `<option value="${y.id}">${y.year}</option>`).join("");
+    if ([...yearFilter.options].some(o => o.value === oldYear)) yearFilter.value = oldYear;
+
+    const yearSelect = document.getElementById("eventYear");
+    const oldEventYear = yearSelect.value;
+    yearSelect.innerHTML = '<option value="">Choose year</option>' +
+      galleryData.map(y => `<option value="${y.id}">${y.year}</option>`).join("");
+    if ([...yearSelect.options].some(o => o.value === oldEventYear)) yearSelect.value = oldEventYear;
+
+    const eventSelect = document.getElementById("photoEvent");
+    const oldEvent = eventSelect.value;
+    const events = galleryData.flatMap(y => y.events.map(e => ({
+      ...e,
+      year: y.year,
+      monthLabel: e.monthIndex >= 0 ? MONTHS[e.monthIndex].slice(0, 3) : "General"
+    })));
+    eventSelect.innerHTML = '<option value="">Choose event</option>' +
+      events.map(e => `<option value="${e.id}">${e.year} · ${e.monthLabel} · ${escapeHtml(e.title)}</option>`).join("");
+    if ([...eventSelect.options].some(o => o.value === oldEvent)) eventSelect.value = oldEvent;
+  }
+
+  function renderGallery() {
+    const term = searchInput.value.trim().toLowerCase();
+    const selectedYear = yearFilter.value;
+    const selectedMonth = monthFilter.value === "" ? null : Number(monthFilter.value);
+
+    viewerPhotos = [];
+    const visibleYears = [];
+    let html = "";
+
+    galleryData
+      .filter(y => !selectedYear || String(y.id) === String(selectedYear))
+      .forEach(y => {
+        // Group events by monthIndex
+        const monthMap = new Map();
+        y.events.forEach(e => {
+          if (selectedMonth !== null && e.monthIndex !== selectedMonth) return;
+          const mKey = e.monthIndex;
+          if (!monthMap.has(mKey)) monthMap.set(mKey, []);
+          monthMap.get(mKey).push(e);
+        });
+
+        // Sort months descending: Dec (11) -> Jan (0), with General (-1) last
+        const sortedMonthKeys = [...monthMap.keys()].sort((a, b) => b - a);
+        let monthsHtml = "";
+
+        sortedMonthKeys.forEach(mKey => {
+          const monthName = mKey >= 0 ? MONTHS[mKey] : "General";
+          const monthEvents = monthMap.get(mKey);
+          let eventsHtml = "";
+          let monthPhotoCount = 0;
+
+          monthEvents.forEach(e => {
+            const titleMatch = e.title.toLowerCase().includes(term);
+            const monthMatch = monthName.toLowerCase().includes(term);
+            const matches = e.photos.filter(p =>
+              !term || titleMatch || monthMatch || (p.caption || "").toLowerCase().includes(term)
+            );
+
+            if (term && !titleMatch && !monthMatch && matches.length === 0) return;
+            monthPhotoCount += matches.length;
+
+            const photoHtml = matches.map(p => {
+              const label = p.caption ? `${e.title} — ${p.caption}` : `${e.title} (${monthName} ${y.year})`;
+              const index = viewerPhotos.push({ url: p.image_url, caption: label }) - 1;
+              return `
+                <div class="photo-card" data-view-index="${index}">
+                  <img loading="lazy" src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.caption || e.title)}" onerror="this.alt='Image unavailable';this.style.opacity='.25'">
+                  ${p.caption ? `<div class="photo-caption">${escapeHtml(p.caption)}</div>` : ""}
+                  ${adminUnlocked ? `<button class="danger photo-delete" type="button" data-delete-photo="${p.id}" title="Delete photo" aria-label="Delete photo">×</button>` : ""}
+                </div>`;
+            }).join("");
+
+            eventsHtml += `
+              <article class="event">
+                <div class="event-head">
+                  <div>
+                    <h4>${escapeHtml(e.title)}</h4>
+                    <div class="event-meta">
+                      <span>${monthName} ${y.year}</span>
+                      <span>·</span>
+                      <span>${matches.length} photo${matches.length === 1 ? "" : "s"}</span>
+                    </div>
+                  </div>
+                  ${adminUnlocked ? `<div class="event-tools"><button class="danger" type="button" data-delete-event="${e.id}">Delete event</button></div>` : ""}
+                </div>
+                ${photoHtml
+                  ? `<div class="photo-grid">${photoHtml}</div>`
+                  : `<div class="empty" style="margin:14px">No photos added to this event yet.</div>`}
+              </article>`;
+          });
+
+          if (eventsHtml) {
+            monthsHtml += `
+              <div class="month-group">
+                <div class="month-heading">
+                  <h3 class="month-title"><span class="month-dot" aria-hidden="true"></span>${monthName}</h3>
+                  <span class="month-count">${monthPhotoCount} photo${monthPhotoCount === 1 ? "" : "s"}</span>
+                </div>
+                ${eventsHtml}
+              </div>`;
+          }
+        });
+
+        if (monthsHtml) {
+          visibleYears.push(y.year);
+          html += `
+            <section class="year-section" id="year-${y.year}">
+              <div class="year-heading">
+                <span class="year-badge">${y.year}</span>
+                <div class="year-line"></div>
+                ${adminUnlocked ? `<button class="danger" type="button" data-delete-year="${y.id}">Delete year</button>` : ""}
+              </div>
+              ${monthsHtml}
+            </section>`;
+        }
+      });
+
+    // Quick-jump year pills
+    if (visibleYears.length > 1) {
+      yearNav.innerHTML = visibleYears.map(yr => `<a class="year-pill" href="#year-${yr}">${yr}</a>`).join("");
+      yearNav.classList.remove("hidden");
+    } else {
+      yearNav.classList.add("hidden");
+    }
+
+    galleryEl.innerHTML = html || `
+      <div class="empty">
+        No matching events or photos found.
+        ${adminUnlocked ? "Use the administration panel above to add a year, event, or photo." : "Try clearing your search or month filter."}
+      </div>`;
+  }
+
+  async function refreshSafely() {
+    try {
+      await loadGallery();
+    } catch (e) {
+      status(e.message, "error");
+      galleryEl.innerHTML = `<div class="empty">Unable to load the gallery. Please check your internet connection and Supabase setup.</div>`;
+    }
+  }
+
+  function showAdmin(unlocked) {
+    adminUnlocked = unlocked;
+    loginPanel.classList.toggle("hidden", unlocked);
+    adminPanel.classList.toggle("hidden", !unlocked);
+    adminOpenBtn.classList.toggle("hidden", unlocked);
+    adminLogoutBtn.classList.toggle("hidden", !unlocked);
+    renderGallery();
+  }
+
+  async function signOut() {
+    if (db) await db.auth.signOut();
+    showAdmin(false);
+    status("Signed out.");
+  }
+
+  function openViewer(index) {
+    viewerIndex = Number(index);
+    if (!viewerPhotos.length || !viewerPhotos[viewerIndex]) return;
+    updateViewer();
+    viewer.classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+  }
+
+  function updateViewer() {
+    const photo = viewerPhotos[viewerIndex];
+    document.getElementById("viewerImage").src = photo.url;
+    document.getElementById("viewerCounter").textContent = `${viewerIndex + 1} / ${viewerPhotos.length}`;
+    document.getElementById("viewerCaption").textContent = photo.caption;
+  }
+
+  function closeViewer() {
+    viewer.classList.add("hidden");
+    document.body.style.overflow = "";
+  }
+
+  function stepViewer(delta) {
+    if (!viewerPhotos.length) return;
+    viewerIndex = (viewerIndex + delta + viewerPhotos.length) % viewerPhotos.length;
+    updateViewer();
+  }
+
+  async function addRecord(table, values) {
+    const { error } = await db.from(table).insert(values);
+    if (error) throw error;
+    await loadGallery();
+  }
+
+  // Event Listeners
+  adminOpenBtn.addEventListener("click", () => loginPanel.classList.toggle("hidden"));
+  adminLogoutBtn.addEventListener("click", signOut);
+
+  document.getElementById("loginForm").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    try {
+      requireDb();
+      const pin = document.getElementById("adminPin").value;
+      if (pin !== ADMIN_PIN) throw new Error("Incorrect gallery PIN.");
+      const email = document.getElementById("adminEmail").value.trim();
+      const password = document.getElementById("adminPassword").value;
+      const { error } = await db.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      showAdmin(true);
+      ev.target.reset();
+      await loadGallery();
+      status("Administrator signed in", "ok");
+    } catch (e) {
+      status(e.message, "error");
+    }
+  });
+
+  document.getElementById("yearForm").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    try {
+      const year = Number(document.getElementById("yearInput").value);
+      if (!Number.isInteger(year) || year < 2000 || year > 2100) throw new Error("Enter a valid year.");
+      await addRecord("gallery_years", { year });
+      ev.target.reset();
+      status("Year added", "ok");
+    } catch (e) {
+      status(e.message, "error");
+    }
+  });
+
+  document.getElementById("eventForm").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    try {
+      const yearId = document.getElementById("eventYear").value;
+      const monthIdx = Number(eventMonthSelect.value);
+      const title = document.getElementById("eventTitle").value.trim();
+      const yearObj = galleryData.find(y => String(y.id) === String(yearId));
+      const now = new Date();
+
+      let createdAt = now.toISOString();
+      if (yearObj && (Number(yearObj.year) !== now.getFullYear() || monthIdx !== now.getMonth())) {
+        const mm = String(monthIdx + 1).padStart(2, "0");
+        createdAt = `${yearObj.year}-${mm}-15T12:00:00.000Z`;
+      }
+
+      await addRecord("gallery_events", { year_id: yearId, title, created_at: createdAt });
+      ev.target.reset();
+      eventMonthSelect.value = String(now.getMonth());
+      status("Event added", "ok");
+    } catch (e) {
+      status(e.message, "error");
+    }
+  });
+
+  document.getElementById("photoForm").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    try {
+      const url = document.getElementById("photoUrl").value.trim();
+      if (!/^https?:\/\//i.test(url)) throw new Error("Please enter a valid http or https image URL.");
+      await addRecord("gallery_photos", {
+        event_id: document.getElementById("photoEvent").value,
+        image_url: url,
+        caption: document.getElementById("photoCaption").value.trim() || null
+      });
+      ev.target.reset();
+      status("Photo added", "ok");
+    } catch (e) {
+      status(e.message, "error");
+    }
+  });
+
+  galleryEl.addEventListener("click", async ev => {
+    const photo = ev.target.closest("[data-view-index]");
+    if (photo && !ev.target.closest("[data-delete-photo]")) {
+      openViewer(photo.dataset.viewIndex);
+      return;
+    }
+    const delPhoto = ev.target.closest("[data-delete-photo]");
+    const delEvent = ev.target.closest("[data-delete-event]");
+    const delYear = ev.target.closest("[data-delete-year]");
+    try {
+      if (delPhoto && confirm("Delete this photo from the shared gallery?")) {
+        const { error } = await db.from("gallery_photos").delete().eq("id", delPhoto.dataset.deletePhoto);
+        if (error) throw error;
+        await loadGallery();
+        status("Photo deleted", "ok");
+      } else if (delEvent && confirm("Delete this event and all its photos?")) {
+        const { error } = await db.from("gallery_events").delete().eq("id", delEvent.dataset.deleteEvent);
+        if (error) throw error;
+        await loadGallery();
+        status("Event deleted", "ok");
+      } else if (delYear && confirm("Delete this year, its events and all their photos?")) {
+        const { error } = await db.from("gallery_years").delete().eq("id", delYear.dataset.deleteYear);
+        if (error) throw error;
+        await loadGallery();
+        status("Year deleted", "ok");
+      }
+    } catch (e) {
+      status(e.message, "error");
+    }
+  });
+
+  searchInput.addEventListener("input", renderGallery);
+  yearFilter.addEventListener("change", renderGallery);
+  monthFilter.addEventListener("change", renderGallery);
+  document.getElementById("refreshBtn").addEventListener("click", refreshSafely);
+
+  document.getElementById("closeViewer").addEventListener("click", closeViewer);
+  document.getElementById("prevPhoto").addEventListener("click", () => stepViewer(-1));
+  document.getElementById("nextPhoto").addEventListener("click", () => stepViewer(1));
+  viewer.addEventListener("click", ev => { if (ev.target === viewer) closeViewer(); });
+
+  // Touch swipe support for mobile & tablet photo viewer
+  viewer.addEventListener("touchstart", ev => { touchStartX = ev.changedTouches[0].clientX; }, { passive: true });
+  viewer.addEventListener("touchend", ev => {
+    const delta = ev.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(delta) > 45) stepViewer(delta < 0 ? 1 : -1);
+  }, { passive: true });
+
+  document.addEventListener("keydown", ev => {
+    if (viewer.classList.contains("hidden")) return;
+    if (ev.key === "Escape") closeViewer();
+    if (ev.key === "ArrowLeft") stepViewer(-1);
+    if (ev.key === "ArrowRight") stepViewer(1);
+  });
+
+  window.addEventListener("scroll", () => {
+    backToTop.classList.toggle("visible", window.scrollY > 360);
+  }, { passive: true });
+  backToTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+  initMonthDropdowns();
+
+  if (!validConfig()) {
+    status("Setup required: add your Supabase URL and publishable key.", "error");
+    galleryEl.innerHTML = `<div class="empty">Complete the Supabase configuration in this file to load the gallery.</div>`;
+  } else {
+    db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    refreshSafely();
+    channel = db.channel("devi-homes-gallery-live")
+      .on("postgres_changes", { event: "*", schema: "public", table: "gallery_years" }, refreshSafely)
+      .on("postgres_changes", { event: "*", schema: "public", table: "gallery_events" }, refreshSafely)
+      .on("postgres_changes", { event: "*", schema: "public", table: "gallery_photos" }, refreshSafely)
+      .subscribe();
+  }
+})();
+</script>
+</body>
+</html>
